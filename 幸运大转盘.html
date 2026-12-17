@@ -163,6 +163,21 @@ svg {
   gap: 8px;
 }
 
+.role-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 34px;
+  padding: 0 12px;
+  color: var(--ink-soft);
+  font-size: 11px;
+  font-weight: 800;
+  letter-spacing: .06em;
+  background: rgba(47, 33, 23, .06);
+  border: 1px solid rgba(76, 51, 27, .1);
+  border-radius: 999px;
+}
+
 .top-btn {
   display: inline-flex;
   align-items: center;
@@ -272,6 +287,17 @@ svg {
   flex-direction: column;
   align-items: center;
   min-width: 0;
+}
+
+body.role-viewer .layout {
+  display: block;
+}
+
+body.role-viewer .wheel-card {
+  position: static;
+  width: 100%;
+  max-width: 620px;
+  margin: 0 auto;
 }
 
 .wheel-stage {
@@ -912,6 +938,11 @@ svg {
 }
 
 .footer {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 5px 14px;
   padding: clamp(28px, 4vw, 42px) 0 4px;
   color: rgba(94, 68, 44, .48);
   font-size: 10.5px;
@@ -919,6 +950,27 @@ svg {
   letter-spacing: .14em;
   line-height: 1.5;
   text-align: center;
+}
+
+.footer-link {
+  padding: 0;
+  color: rgba(94, 68, 44, .68);
+  font: inherit;
+  font-weight: 700;
+  letter-spacing: .06em;
+  cursor: pointer;
+  background: none;
+  border: 0;
+  text-decoration: underline;
+  text-decoration-color: rgba(94, 68, 44, .3);
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  transition: color .18s ease, text-decoration-color .18s ease;
+}
+
+.footer-link:hover {
+  color: var(--red);
+  text-decoration-color: currentColor;
 }
 
 /* ---------- mobile settings sheet ---------- */
@@ -1064,6 +1116,49 @@ svg {
 
 .link-box input:focus {
   outline: none;
+}
+
+.admin-card .modal-sub {
+  margin-bottom: 16px;
+}
+
+#adminForm {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.admin-key-box input {
+  width: 100%;
+  height: 46px;
+  padding: 0 14px;
+  color: var(--ink);
+  font-family: inherit;
+  font-size: 16px;
+  background: #FFFDF8;
+  border: 1px solid rgba(87, 59, 34, .16);
+  border-radius: 14px;
+  box-shadow: inset 0 1px 2px rgba(83, 52, 25, .04);
+  transition: border-color .18s ease, box-shadow .18s ease, background .18s ease;
+}
+
+.admin-key-box input::placeholder {
+  color: #A6927E;
+}
+
+.admin-key-box input:focus {
+  background: #FFFFFF;
+  border-color: rgba(219, 79, 43, .55);
+  outline: none;
+  box-shadow: 0 0 0 3px rgba(219, 79, 43, .12);
+}
+
+.admin-error {
+  min-height: 18px;
+  margin: 0;
+  color: var(--red-deep);
+  font-size: 12px;
+  line-height: 1.5;
 }
 
 .link-box:focus-within {
@@ -1465,7 +1560,7 @@ svg {
 }
   </style>
 </head>
-<body>
+<body class="role-viewer">
   <script id="preset-data" type="application/json"></script>
 
   <div class="app">
@@ -1485,13 +1580,14 @@ svg {
         <span class="brand-text">LUCKY WHEEL</span>
       </div>
       <div class="top-actions">
+        <span class="role-badge" id="viewerBadge" hidden>只读</span>
         <button class="top-btn top-btn-primary" id="shareBtn" type="button" aria-label="分享抽奖转盘">
           <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
             <path d="M12 15V4m0 0L8 8m4-4 4 4M5 13v5.5A1.5 1.5 0 0 0 6.5 20h11a1.5 1.5 0 0 0 1.5-1.5V13" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
           </svg>
           <span>分享</span>
         </button>
-        <button class="top-btn mobile-only" id="settingsBtn" type="button" aria-label="打开转盘设置">
+        <button class="top-btn mobile-only" id="settingsBtn" type="button" aria-label="打开转盘设置" hidden>
           <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
             <path d="M4 7h9m4 0h3M4 17h3m4 0h9" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
             <circle cx="15" cy="7" r="2.4" stroke="currentColor" stroke-width="2"/>
@@ -1534,12 +1630,12 @@ svg {
           </div>
           <div class="wheel-meta">
             <span id="wheelHint">6 个选项 · 机会均等</span>
-            <span class="meta-dot mobile-only" aria-hidden="true">·</span>
-            <button class="text-btn mobile-only" id="editBtn" type="button">修改选项</button>
+            <span class="meta-dot mobile-only" id="metaDot" aria-hidden="true" hidden>·</span>
+            <button class="text-btn mobile-only" id="editBtn" type="button" hidden>修改选项</button>
           </div>
         </section>
 
-        <aside class="panel" id="settingsPanel" aria-labelledby="settingsTitle" tabindex="-1">
+        <aside class="panel" id="settingsPanel" aria-labelledby="settingsTitle" tabindex="-1" hidden>
           <div class="panel-head">
             <div>
               <p class="panel-kicker">CUSTOMIZE</p>
@@ -1600,7 +1696,10 @@ svg {
       </div>
     </main>
 
-    <footer class="footer">LUCKY WHEEL · 把好运气转出来</footer>
+    <footer class="footer">
+      <span>LUCKY WHEEL · 把好运气转出来</span>
+      <button class="footer-link" id="adminEntryBtn" type="button">管理员登录</button>
+    </footer>
   </div>
 
   <div class="sheet-scrim" id="settingsScrim" aria-hidden="true"></div>
@@ -1619,7 +1718,7 @@ svg {
       </div>
       <p class="modal-kicker">SHARE THE LUCK</p>
       <h2 id="shareTitle">把好运分享出去</h2>
-      <p class="modal-sub" id="shareSub">链接里已经装好你的标题和选项，对方点开就能抽。</p>
+      <p class="modal-sub" id="shareSub">链接里已经装好你的标题和选项，对方点开只能抽奖，不能修改。</p>
 
       <div class="share-section" id="hostedShare">
         <label class="link-label" for="shareUrlInput">抽奖链接</label>
@@ -1671,6 +1770,34 @@ svg {
     </div>
   </div>
 
+  <div class="modal" id="adminModal" aria-hidden="true" inert>
+    <div class="modal-card admin-card" role="dialog" aria-modal="true" aria-labelledby="adminTitle" tabindex="-1">
+      <button class="icon-btn modal-close" id="closeAdminBtn" type="button" aria-label="关闭管理员登录">
+        <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+          <path d="m6 6 12 12M18 6 6 18" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+      </button>
+      <div class="modal-icon" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none">
+          <rect x="5" y="10" width="14" height="10" rx="2" stroke="currentColor" stroke-width="2"/>
+          <path d="M8 10V7a4 4 0 0 1 8 0v3" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
+          <circle cx="12" cy="15" r="1.4" fill="currentColor"/>
+        </svg>
+      </div>
+      <p class="modal-kicker">ADMIN ACCESS</p>
+      <h2 id="adminTitle">管理员登录</h2>
+      <p class="modal-sub">只有管理员可以修改标题和奖品。普通访客打开分享链接只能抽奖，不能修改选项。</p>
+      <form id="adminForm" novalidate>
+        <label class="link-label" for="adminKeyInput">管理员口令</label>
+        <div class="admin-key-box">
+          <input id="adminKeyInput" type="password" autocomplete="off" autocapitalize="off" spellcheck="false" placeholder="请输入管理员口令">
+        </div>
+        <p class="admin-error" id="adminError" role="alert"></p>
+        <button class="btn btn-primary btn-block" id="adminSubmitBtn" type="submit">进入管理员模式</button>
+      </form>
+    </div>
+  </div>
+
   <canvas id="confettiCanvas" aria-hidden="true"></canvas>
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
@@ -1686,6 +1813,8 @@ svg {
   const MAX_TITLE = 20;
   const MAX_LABEL = 18;
   const STORAGE_KEY = 'lucky-wheel-state-v1';
+  const ADMIN_FLAG_KEY = 'lucky-wheel-admin-v1';
+  const ADMIN_HASH = '4b4ede79791daa2eb4c643c82aef5d8913d0a2aa9af2ae35f1f4c24aa4ed75bc';
   const SHARE_PREFIX = '#w=';
   const DEFAULT_TITLE = '幸运大转盘';
   const DEFAULT_ITEMS = ['奶茶一杯', '电影票一张', '神秘小礼物', '再来一次', '小零食一份', '谢谢参与'];
@@ -1701,6 +1830,7 @@ svg {
   const dom = {
     shareBtn: byId('shareBtn'),
     settingsBtn: byId('settingsBtn'),
+    viewerBadge: byId('viewerBadge'),
     titleDisplay: byId('titleDisplay'),
     titleInput: byId('titleInput'),
     wheelCanvas: byId('wheelCanvas'),
@@ -1709,6 +1839,8 @@ svg {
     hubBig: byId('hubBig'),
     wheelHint: byId('wheelHint'),
     editBtn: byId('editBtn'),
+    metaDot: byId('metaDot'),
+    adminEntryBtn: byId('adminEntryBtn'),
     settingsPanel: byId('settingsPanel'),
     closeSettingsBtn: byId('closeSettingsBtn'),
     settingsScrim: byId('settingsScrim'),
@@ -1736,6 +1868,12 @@ svg {
     resultNote: byId('resultNote'),
     againBtn: byId('againBtn'),
     closeResultBtn: byId('closeResultBtn'),
+    adminModal: byId('adminModal'),
+    closeAdminBtn: byId('closeAdminBtn'),
+    adminForm: byId('adminForm'),
+    adminKeyInput: byId('adminKeyInput'),
+    adminError: byId('adminError'),
+    adminSubmitBtn: byId('adminSubmitBtn'),
     confettiCanvas: byId('confettiCanvas'),
     toast: byId('toast')
   };
@@ -1744,6 +1882,7 @@ svg {
   const confettiCtx = dom.confettiCanvas ? dom.confettiCanvas.getContext('2d') : null;
 
   let state = { title: DEFAULT_TITLE, items: [] };
+  let isAdmin = false;
   let nextItemId = 1;
   let soundOn = true;
   let spinning = false;
@@ -1923,6 +2062,7 @@ svg {
   }
 
   function persist() {
+    if (!isAdmin) return;
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify({
         v: 1,
@@ -2006,6 +2146,120 @@ svg {
   }
 
   /* ------------------------------------------------------------------ */
+  /* Admin / viewer role                                                 */
+  /* ------------------------------------------------------------------ */
+
+  function readAdminFlag() {
+    try {
+      return localStorage.getItem(ADMIN_FLAG_KEY) === ADMIN_HASH;
+    } catch (error) {
+      return false;
+    }
+  }
+
+  function writeAdminFlag() {
+    try {
+      localStorage.setItem(ADMIN_FLAG_KEY, ADMIN_HASH);
+      return true;
+    } catch (error) {
+      return false;
+    }
+  }
+
+  function clearAdminFlag() {
+    try {
+      localStorage.removeItem(ADMIN_FLAG_KEY);
+    } catch (error) {
+      /* Storage may be unavailable. */
+    }
+  }
+
+  function normalizeAdminKey(value) {
+    return String(value ?? '').replace(/\s+/g, '').toUpperCase();
+  }
+
+  async function sha256Hex(value) {
+    const bytes = new TextEncoder().encode(value);
+    const digest = await window.crypto.subtle.digest('SHA-256', bytes);
+    return Array.from(new Uint8Array(digest), (byte) => byte.toString(16).padStart(2, '0')).join('');
+  }
+
+  function showAdminError(message) {
+    if (dom.adminError) dom.adminError.textContent = message;
+  }
+
+  function applyRoleUI() {
+    document.body.classList.toggle('role-admin', isAdmin);
+    document.body.classList.toggle('role-viewer', !isAdmin);
+    dom.viewerBadge.hidden = isAdmin;
+    dom.settingsBtn.hidden = !isAdmin;
+    dom.editBtn.hidden = !isAdmin;
+    dom.metaDot.hidden = !isAdmin;
+    dom.settingsPanel.hidden = !isAdmin;
+    dom.adminEntryBtn.textContent = isAdmin ? '退出管理员' : '管理员登录';
+
+    if (!isAdmin) {
+      dom.settingsPanel.classList.remove('is-open');
+      dom.settingsPanel.setAttribute('inert', '');
+      dom.settingsPanel.setAttribute('aria-hidden', 'true');
+      dom.settingsScrim.classList.remove('is-open');
+      dom.settingsScrim.setAttribute('aria-hidden', 'true');
+    } else {
+      dom.settingsPanel.removeAttribute('aria-hidden');
+    }
+  }
+
+  function openAdminLoginModal() {
+    showAdminError('');
+    dom.adminForm.reset();
+    openModal(dom.adminModal, dom.adminKeyInput);
+  }
+
+  function handleAdminEntry() {
+    if (spinning) return;
+    if (isAdmin) {
+      clearAdminFlag();
+      window.location.reload();
+      return;
+    }
+    openAdminLoginModal();
+  }
+
+  async function handleAdminSubmit(event) {
+    event.preventDefault();
+    const candidate = normalizeAdminKey(dom.adminKeyInput.value);
+    if (!candidate) {
+      showAdminError('请输入管理员口令');
+      dom.adminKeyInput.focus();
+      return;
+    }
+    if (!window.crypto || !window.crypto.subtle) {
+      showAdminError('当前环境不支持管理员验证，请使用 HTTPS 打开页面。');
+      return;
+    }
+
+    dom.adminSubmitBtn.disabled = true;
+    try {
+      const digest = await sha256Hex(candidate);
+      if (digest !== ADMIN_HASH) {
+        showAdminError('口令不正确，请重试');
+        dom.adminKeyInput.focus();
+        dom.adminKeyInput.select();
+        return;
+      }
+      if (!writeAdminFlag()) {
+        showAdminError('浏览器无法保存管理员状态，请关闭无痕模式后再试。');
+        return;
+      }
+      window.location.reload();
+    } catch (error) {
+      showAdminError('验证失败，请重试');
+    } finally {
+      dom.adminSubmitBtn.disabled = false;
+    }
+  }
+
+  /* ------------------------------------------------------------------ */
   /* Settings panel                                                      */
   /* ------------------------------------------------------------------ */
 
@@ -2064,7 +2318,7 @@ svg {
   }
 
   function addItem() {
-    if (spinning || state.items.length >= MAX_ITEMS) return;
+    if (!isAdmin || spinning || state.items.length >= MAX_ITEMS) return;
     const pending = state.items.find((item) => !cleanText(item.label));
     if (pending) {
       focusItemInput(pending.id);
@@ -2079,7 +2333,7 @@ svg {
   }
 
   function removeItem(id) {
-    if (spinning) return;
+    if (!isAdmin || spinning) return;
     const index = state.items.findIndex((item) => item.id === id);
     if (index === -1) return;
     state.items.splice(index, 1);
@@ -2095,7 +2349,7 @@ svg {
   }
 
   function resetToDefault() {
-    if (spinning) return;
+    if (!isAdmin || spinning) return;
     if (!window.confirm('恢复为示例选项？当前填写的标题和选项会被替换。')) return;
     applyConfig(normalizeConfig({ title: DEFAULT_TITLE, items: DEFAULT_ITEMS }, false));
     hydrateUIFromState();
@@ -2164,11 +2418,13 @@ svg {
       dom.hubBig.textContent = '转动中';
       dom.wheelHint.textContent = '好运转动中…';
     } else if (!canSpin) {
-      dom.hubSmall.textContent = '先设置';
+      dom.hubSmall.textContent = isAdmin ? '先设置' : '内容不足';
       dom.hubBig.textContent = '抽奖';
-      dom.wheelHint.textContent = validCount === 0
-        ? '还没有有效选项，先添加一些吧'
-        : '至少填写 2 个有效选项才能抽奖';
+      dom.wheelHint.textContent = isAdmin
+        ? validCount === 0
+          ? '还没有有效选项，先添加一些吧'
+          : '至少填写 2 个有效选项才能抽奖'
+        : '分享内容不完整，请联系分享者';
     } else {
       dom.hubSmall.textContent = '点我';
       dom.hubBig.textContent = '抽奖';
@@ -2179,6 +2435,12 @@ svg {
   }
 
   function updatePanelInert() {
+    if (!isAdmin) {
+      dom.settingsPanel.setAttribute('inert', '');
+      dom.settingsPanel.setAttribute('aria-hidden', 'true');
+      return;
+    }
+
     if (spinning) {
       dom.settingsPanel.setAttribute('inert', '');
       return;
@@ -2200,7 +2462,7 @@ svg {
   }
 
   function openSettingsSheet() {
-    if (!mobileQuery.matches || spinning || sheetOpen) return;
+    if (!isAdmin || !mobileQuery.matches || spinning || sheetOpen) return;
     if (activeLayer && activeLayer.type === 'modal') return;
 
     sheetOpen = true;
@@ -2906,25 +3168,27 @@ svg {
     dom.shareUrlInput.value = '';
 
     if (hosted) {
-      dom.shareSub.textContent = '链接里已经装好你的标题和选项，对方点开就能抽。';
+      dom.shareSub.textContent = '链接里已经装好标题和选项，对方点开只能抽奖，不能修改。';
       dom.shareUrlInput.value = buildShareUrl();
       const inWeChat = /MicroMessenger/i.test(navigator.userAgent || '');
       dom.hostedTip.textContent = inWeChat
         ? '也可以点右上角「···」→「发送给朋友」。'
         : '复制链接后，打开微信粘贴发送即可；手机也可以用系统分享。';
     } else {
-      dom.shareSub.textContent = '当前是本地页面，先把转盘保存成独立文件吧。';
+      dom.shareSub.textContent = '当前是本地页面。保存成独立文件后，对方打开只能抽奖，不能修改选项。';
     }
   }
 
   function openShareModal() {
     if (spinning) return;
     if (getValidLabels().length < 2) {
-      showToast('先填写至少 2 个有效选项，再分享');
-      if (mobileQuery.matches) openSettingsSheet();
-      else {
-        dom.titleInput.focus({ preventScroll: true });
-        dom.titleInput.scrollIntoView({ block: 'center' });
+      showToast(isAdmin ? '先填写至少 2 个有效选项，再分享' : '分享内容不完整，无法再分享');
+      if (isAdmin) {
+        if (mobileQuery.matches) openSettingsSheet();
+        else {
+          dom.titleInput.focus({ preventScroll: true });
+          dom.titleInput.scrollIntoView({ block: 'center' });
+        }
       }
       return;
     }
@@ -3032,15 +3296,26 @@ svg {
         panel.classList.remove('is-open');
         panel.removeAttribute('role');
         panel.removeAttribute('aria-modal');
-        panel.removeAttribute('aria-hidden');
-        panel.removeAttribute('inert');
+        panel.setAttribute('aria-hidden', 'true');
+        panel.setAttribute('inert', '');
+        panel.setAttribute('hidden', '');
       }
 
       const body = clone.querySelector('body');
       if (body) {
-        body.classList.remove('is-locked');
+        body.classList.remove('is-locked', 'role-admin');
+        body.classList.add('role-viewer');
         body.removeAttribute('style');
       }
+
+      ['#settingsBtn', '#editBtn', '#metaDot'].forEach((selector) => {
+        const element = clone.querySelector(selector);
+        if (element) element.setAttribute('hidden', '');
+      });
+      const viewerBadge = clone.querySelector('#viewerBadge');
+      if (viewerBadge) viewerBadge.removeAttribute('hidden');
+      const adminEntry = clone.querySelector('#adminEntryBtn');
+      if (adminEntry) adminEntry.textContent = '管理员登录';
 
       const list = clone.querySelector('#itemList');
       if (list) list.replaceChildren();
@@ -3067,7 +3342,7 @@ svg {
       const localSection = clone.querySelector('#localShare');
       if (localSection) localSection.setAttribute('hidden', '');
       const shareSub = clone.querySelector('#shareSub');
-      if (shareSub) shareSub.textContent = '链接里已经装好你的标题和选项，对方点开就能抽。';
+      if (shareSub) shareSub.textContent = '链接里已经装好标题和选项，对方点开只能抽奖，不能修改。';
       const shareInput = clone.querySelector('#shareUrlInput');
       if (shareInput) shareInput.removeAttribute('value');
 
@@ -3117,6 +3392,14 @@ svg {
       if (event.target === dom.shareModal) closeActiveModal();
     });
 
+    dom.adminEntryBtn.addEventListener('click', handleAdminEntry);
+    dom.closeAdminBtn.addEventListener('click', () => closeActiveModal());
+    dom.adminModal.addEventListener('click', (event) => {
+      if (event.target === dom.adminModal) closeActiveModal();
+    });
+    dom.adminForm.addEventListener('submit', handleAdminSubmit);
+    dom.adminKeyInput.addEventListener('input', () => showAdminError(''));
+
     dom.copyLinkBtn.addEventListener('click', handleCopyLink);
     dom.copyTextBtn.addEventListener('click', handleCopyInvite);
     dom.systemShareBtn.addEventListener('click', handleSystemShare);
@@ -3135,12 +3418,14 @@ svg {
     });
 
     dom.titleInput.addEventListener('input', () => {
+      if (!isAdmin) return;
       state.title = dom.titleInput.value;
       updateTitleUI();
       persist();
       scheduleHashSync();
     });
     dom.titleInput.addEventListener('blur', () => {
+      if (!isAdmin) return;
       let cleaned = truncateChars(cleanText(dom.titleInput.value), MAX_TITLE);
       if (!cleaned) cleaned = DEFAULT_TITLE;
       dom.titleInput.value = cleaned;
@@ -3153,6 +3438,7 @@ svg {
     });
 
     dom.itemList.addEventListener('input', (event) => {
+      if (!isAdmin) return;
       const input = event.target.closest('.item-input');
       if (!input) return;
       const row = input.closest('.item-row');
@@ -3165,6 +3451,7 @@ svg {
     });
 
     dom.itemList.addEventListener('focusout', (event) => {
+      if (!isAdmin) return;
       const input = event.target.closest('.item-input');
       if (!input) return;
       const row = input.closest('.item-row');
@@ -3181,6 +3468,7 @@ svg {
     });
 
     dom.itemList.addEventListener('click', (event) => {
+      if (!isAdmin) return;
       const button = event.target.closest('.remove-btn');
       if (!button) return;
       const row = button.closest('.item-row');
@@ -3192,6 +3480,7 @@ svg {
     dom.resetBtn.addEventListener('click', resetToDefault);
 
     dom.soundToggle.addEventListener('change', () => {
+      if (!isAdmin) return;
       soundOn = dom.soundToggle.checked;
       persist();
       if (soundOn) {
@@ -3223,22 +3512,24 @@ svg {
   function boot() {
     const embedded = readEmbeddedPreset();
     currentPresetTag = embedded ? embedded.tag : null;
+    isAdmin = readAdminFlag();
     const shared = readSharedHash();
-    const stored = readStoredState();
+    const stored = isAdmin ? readStoredState() : null;
     let config;
 
     if (shared) {
       config = shared;
     } else if (embedded) {
-      config = stored && stored.presetTag === embedded.tag ? stored.config : embedded.config;
-    } else if (stored) {
+      config = isAdmin && stored && stored.presetTag === embedded.tag ? stored.config : embedded.config;
+    } else if (isAdmin && stored) {
       config = stored.config;
     } else {
       config = normalizeConfig({ title: DEFAULT_TITLE, items: DEFAULT_ITEMS }, false);
     }
 
-    hashSyncEnabled = Boolean(shared) || isShareableOrigin();
-    soundOn = stored ? stored.soundOn : true;
+    applyRoleUI();
+    hashSyncEnabled = isAdmin && (Boolean(shared) || isShareableOrigin());
+    soundOn = isAdmin && stored ? stored.soundOn : true;
     applyConfig(config);
     hydrateUIFromState();
     updateTitleUI();
@@ -3249,11 +3540,11 @@ svg {
       clearHashSilently();
       window.setTimeout(() => showToast('分享链接不完整，已载入本机设置'), 400);
     }
-    if (!shared && !invalidHash && !location.hash && getValidLabels().length >= 2 && isShareableOrigin()) {
+    if (isAdmin && !shared && !invalidHash && !location.hash && getValidLabels().length >= 2 && isShareableOrigin()) {
       writeShareHashToLocation();
     }
 
-    persist();
+    if (isAdmin) persist();
     bindEvents();
     updatePanelInert();
     window.requestAnimationFrame(() => drawWheel());
